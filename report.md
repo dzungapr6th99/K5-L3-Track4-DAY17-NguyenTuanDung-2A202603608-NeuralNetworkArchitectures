@@ -45,3 +45,17 @@ Trung bình ± độ lệch chuẩn mẫu qua seed 0, 1 và 2, tính theo %.
 Với augmentation, `shift4_acc` ở seed 0, 1 và 2 lần lượt là 92.18%, 91.46% và 89.64%. Trung bình trên ảnh test dịch phải 4 pixel tăng 28.14 điểm phần trăm, trong khi độ chính xác trên ảnh test gốc gần như giữ nguyên.
 
 Một rủi ro khi dùng thực tế là ảnh có chữ số lệch sát mép có thể mất một phần nét. Các phép đo dịch phải 4 pixel trên MNIST chỉ phản ánh một mức độ và một hướng dịch cụ thể.
+
+## Bổ sung · Diffusion
+
+TinyUNet có 349.633 tham số và dùng self-attention ở mức phân giải 7 × 7. Mô hình được huấn luyện trên CPU trong 3 epoch với 20.000 ảnh MNIST, seed 0 và lịch nhiễu `T=200`. Mỗi ảnh nhận nhiễu Gaussian theo một bước thời gian ngẫu nhiên. Sai số bình phương trung bình khi dự đoán nhiễu giảm từ 0.2101 ở epoch đầu xuống 0.0445 ở epoch cuối.
+
+Ba lượt lấy mẫu tạo 64 ảnh mỗi lượt với cùng trọng số, cùng nhiễu khởi tạo và DDIM với `eta=1`. Mỗi bước lấy mẫu gọi U-Net một lần.
+
+| Số lần gọi U-Net | 200 | 20 | 5 |
+|---|---:|---:|---:|
+| Thời gian sinh 64 ảnh (s) | 34.89 | 4.30 | 1.21 |
+| Thời gian mỗi lần gọi (ms) | 174.4 | 215.0 | 242.2 |
+| Ảnh sinh | [<img src="samples_200.png" width="150" alt="64 ảnh sinh sau 200 lần gọi">](samples_200.png) | [<img src="samples_20.png" width="150" alt="64 ảnh sinh sau 20 lần gọi">](samples_20.png) | [<img src="samples_5.png" width="150" alt="64 ảnh sinh sau 5 lần gọi">](samples_5.png) |
+
+Ở 200 và 20 lần gọi, nhiều mẫu có nét trắng rõ trên nền đen, dù một số hình vẫn khó đọc. Ở 5 lần gọi, nền còn nhiều đốm và các nét thường bị nhòe. Trong lượt đo này, giảm từ 200 xuống 20 lần gọi giúp sinh ảnh nhanh gấp 8.1 lần và vẫn giữ được nhiều hình dễ nhận dạng. Giảm xuống 5 lần gọi nhanh gấp 28.8 lần so với 200, đổi lại chất lượng ảnh giảm rõ rệt. [Số đo đầy đủ](diffusion.csv)
